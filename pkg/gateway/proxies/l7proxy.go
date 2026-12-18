@@ -36,7 +36,14 @@ func runL7Proxy(ctx context.Context, cli docker.Client, target *TargetConfig, ex
 	target.Links = append(target.Links, sliceutil.Map(proxies, func(p Proxy) string {
 		return proxyName + ":" + p.Hostname
 	})...)
-	target.Env = append(target.Env, "http_proxy="+proxyName+":8080", "https_proxy="+proxyName+":8080")
+	proxyURL := "http://" + proxyName + ":8080"
+	target.Env = append(target.Env,
+		"http_proxy="+proxyURL,
+		"https_proxy="+proxyURL,
+		"HTTP_PROXY="+proxyURL,
+		"HTTPS_PROXY="+proxyURL,
+		"NODE_USE_ENV_PROXY=1",
+	)
 
 	log.Logf("    - Starting l7 proxy %s for %s", proxyName, allowedHosts)
 
